@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CPU Scheduling Challenge</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    min-height: 100vh;
+    color: white;
+}
+
+/* Header */
+
+.header {
+    text-align: center;
+    padding: 25px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 34px;
+}
+
+.header p {
+    color: #cbd5e1;
+}
+
+/* Main */
+
+.container {
+    width: 92%;
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* Dashboard */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: rgba(255,255,255,0.1);
+    padding: 18px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.card h3 {
+    margin: 5px;
+    color: #93c5fd;
+}
+
+.card p {
+    margin: 5px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* Game box */
+
+.game-box {
+    background: white;
+    color: #222;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+
+/* Process table */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th {
+    background: #1e3a8a;
+    color: white;
+    padding: 14px;
+}
+
+td {
+    padding: 13px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+tr:hover {
+    background: #f1f5f9;
+}
+
+/* Process buttons */
+
+.process-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.process-btn {
+    border: none;
+    background: #2563eb;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.process-btn:hover {
+    transform: translateY(-3px);
+}
+
+.process-btn.selected {
+    background: #16a34a;
+}
+
+.process-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Selected order */
+
+.order-box {
+    background: #f1f5f9;
+    border: 2px dashed #94a3b8;
+    padding: 20px;
+    border-radius: 12px;
+    min-height: 70px;
+    text-align: center;
+}
+
+.order-item {
+    display: inline-block;
+    background: #1e3a8a;
+    color: white;
+    padding: 10px 18px;
+    margin: 5px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+/* Buttons */
+
+.buttons {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.main-btn {
+    border: none;
+    padding: 13px 22px;
+    margin: 5px;
+    border-radius: 9px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.check {
+    background: #16a34a;
+}
+
+.clear {
+    background: #dc2626;
+}
+
+.new {
+    background: #7c3aed;
+}
+
+/* Result */
+
+#result {
+    margin-top: 25px;
+}
+
+/* Gantt */
+
+.gantt {
+    display: flex;
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+.gantt-process {
+    min-width: 100px;
+    padding: 18px;
+    background: #2563eb;
+    color: white;
+    border-right: 2px solid white;
+    text-align: center;
+    font-weight: bold;
+}
+
+.gantt-time {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+/* Stats */
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat-box {
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat-box h3 {
+    margin: 5px;
+    color: #1e3a8a;
+}
+
+.stat-box p {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* Complete */
+
+.complete {
+    margin-top: 25px;
+    padding: 25px;
+    background: #ecfdf5;
+    border-radius: 15px;
+    text-align: center;
+    color: #166534;
+}
+
+.complete h2 {
+    margin: 5px;
+}
+
+.score {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.rank {
+    font-size: 20px;
+}
+
+/* Wrong */
+
+.wrong {
+    background: #fef2f2;
+    color: #b91c1c;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+}
+
+@media(max-width:700px) {
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .game-box {
+        padding: 18px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="header">
+
+    <h1>🖥️ CPU SCHEDULING CHALLENGE</h1>
+
+    <p>
+        Operating System Laboratory
+    </p>
+
+</div>
+
+
+<div class="container">
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Algorithm</h3>
+            <p>SJF</p>
+        </div>
+
+        <div class="card">
+            <h3>⏱️ Time</h3>
+            <p id="timer">60</p>
+        </div>
+
+        <div class="card">
+            <h3>🏆 Score</h3>
+            <p id="score">1000</p>
+        </div>
+
+    </div>
+
+
+    <div class="game-box">
+
+        <h2>📋 Process Information</h2>
+
+        <p>
+            Arrange the processes according to
+            <b>Shortest Job First (SJF)</b>.
+        </p>
+
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Process</th>
+                    <th>Arrival Time</th>
+                    <th>Burst Time</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="processTable">
+
+            </tbody>
+
+        </table>
+
+
+        <h2>🎯 Select Execution Order</h2>
+
+        <div class="process-buttons" id="processButtons">
+
+        </div>
+
+
+        <h3>CPU Execution Order</h3>
+
+        <div class="order-box" id="orderBox">
+
+            Select processes above...
+
+        </div>
+
+
+        <div class="buttons">
+
+            <button class="main-btn check"
+                    onclick="checkAnswer()">
+
+                ✅ Check Answer
+
+            </button>
+
+
+            <button class="main-btn clear"
+                    onclick="clearGame()">
+
+                🧹 Clear
+
+            </button>
+
+
+            <button class="main-btn new"
+                    onclick="newGame()">
+
+                🔄 New Challenge
+
+            </button>
+
+        </div>
+
+
+        <div id="result"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* -------------------------
+   PROCESS DATA
+------------------------- */
+
+let processes = [];
+
+let selectedOrder = [];
+
+let timeLeft = 60;
+
+let timer;
+
+
+/* -------------------------
+   CREATE RANDOM PROCESSES
+------------------------- */
+
+function createProcesses() {
+
+    processes = [
+
+        {
+            id: "P1",
+            arrival: 0,
+            burst: randomBurst()
+        },
+
+        {
+            id: "P2",
+            arrival: 1,
+            burst: randomBurst()
+        },
+
+        {
+            id: "P3",
+            arrival: 2,
+            burst: randomBurst()
+        },
+
+        {
+            id: "P4",
+            arrival: 3,
+            burst: randomBurst()
+        }
+
+    ];
+
+}
+
+
+/* Random burst time */
+
+function randomBurst() {
+
+    return Math.floor(Math.random() * 7) + 2;
+
+}
+
+
+/* -------------------------
+   DISPLAY TABLE
+------------------------- */
+
+function displayProcesses() {
+
+    let table =
+        document.getElementById("processTable");
+
+    table.innerHTML = "";
+
+
+    /* Shuffle display order */
+
+    let shuffled =
+        [...processes].sort(() => Math.random() - 0.5);
+
+
+    shuffled.forEach(function(process) {
+
+        let row =
+            document.createElement("tr");
+
+
+        row.innerHTML = `
+
+            <td><b>${process.id}</b></td>
+
+            <td>${process.arrival}</td>
+
+            <td>${process.burst}</td>
+
+        `;
+
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+/* -------------------------
+   CREATE BUTTONS
+------------------------- */
+
+function createButtons() {
+
+    let container =
+        document.getElementById("processButtons");
+
+    container.innerHTML = "";
+
+
+    /* Shuffle buttons */
+
+    let shuffled =
+        [...processes].sort(() => Math.random() - 0.5);
+
+
+    shuffled.forEach(function(process) {
+
+        let button =
+            document.createElement("button");
+
+
+        button.className =
+            "process-btn";
+
+
+        button.innerText =
+            process.id;
+
+
+        button.onclick = function() {
+
+            selectProcess(process.id, button);
+
+        };
+
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+/* -------------------------
+   SELECT PROCESS
+------------------------- */
+
+function selectProcess(id, button) {
+
+    if (selectedOrder.includes(id)) {
+
+        return;
+
+    }
+
+
+    selectedOrder.push(id);
+
+    button.classList.add("selected");
+
+    displayOrder();
+
+}
+
+
+/* -------------------------
+   DISPLAY ORDER
+------------------------- */
+
+function displayOrder() {
+
+    let box =
+        document.getElementById("orderBox");
+
+
+    box.innerHTML = "";
+
+
+    selectedOrder.forEach(function(id) {
+
+        let item =
+            document.createElement("span");
+
+
+        item.className =
+            "order-item";
+
+
+        item.innerText =
+            id;
+
+
+        box.appendChild(item);
+
+    });
+
+}
+
+
+/* -------------------------
+   FIND SJF ORDER
+------------------------- */
+
+function getCorrectOrder() {
+
+    let currentTime = 0;
+
+    let remaining =
+        [...processes];
+
+    let result = [];
+
+
+    while (remaining.length > 0) {
+
+        let available =
+            remaining.filter(function(p) {
+
+                return p.arrival <= currentTime;
+
+            });
+
+
+        /*
+        If no process has arrived,
+        move time forward.
+        */
+
+        if (available.length === 0) {
+
+            currentTime =
+                Math.min(
+                    ...remaining.map(p => p.arrival)
+                );
+
+            continue;
+
+        }
+
+
+        /* Find shortest burst */
+
+        available.sort(function(a, b) {
+
+            return a.burst - b.burst;
+
+        });
+
+
+        let selected =
+            available[0];
+
+
+        result.push(selected.id);
+
+
+        currentTime += selected.burst;
+
+
+        remaining =
+            remaining.filter(function(p) {
+
+                return p.id !== selected.id;
+
+            });
+
+    }
+
+
+    return result;
+
+}
+
+
+/* -------------------------
+   CHECK ANSWER
+------------------------- */
+
+function checkAnswer() {
+
+    if (selectedOrder.length !== processes.length) {
+
+        document.getElementById("result").innerHTML = `
+
+            <div class="wrong">
+
+                ⚠️ Please select all processes!
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    let correctOrder =
+        getCorrectOrder();
+
+
+    let correct = true;
+
+
+    for (let i = 0; i < correctOrder.length; i++) {
+
+        if (selectedOrder[i] !== correctOrder[i]) {
+
+            correct = false;
+
+        }
+
+    }
+
+
+    if (correct) {
+
+        clearInterval(timer);
+
+        showResult();
+
+    }
+
+    else {
+
+        document.getElementById("result").innerHTML = `
+
+            <div class="wrong">
+
+                ❌ Incorrect Order!
+
+                <br><br>
+
+                Think about which available process
+                has the shortest Burst Time.
+
+            </div>
+
+        `;
+
+        /* Reduce score */
+
+        let score =
+            document.getElementById("score");
+
+
+        let current =
+            parseInt(score.innerText);
+
+
+        score.innerText =
+            Math.max(0, current - 100);
+
+    }
+
+}
+
+
+/* -------------------------
+   CALCULATE RESULTS
+------------------------- */
+
+function calculateResults() {
+
+    let currentTime = 0;
+
+    let totalWaiting = 0;
+
+    let totalTurnaround = 0;
+
+    let data = [];
+
+
+    selectedOrder.forEach(function(id) {
+
+        let process =
+            processes.find(p => p.id === id);
+
+
+        /*
+        CPU waits if process
+        has not arrived yet.
+        */
+
+        if (currentTime < process.arrival) {
+
+            currentTime =
+                process.arrival;
+
+        }
+
+
+        let startTime =
+            currentTime;
+
+
+        let completionTime =
+            startTime + process.burst;
+
+
+        let turnaround =
+            completionTime - process.arrival;
+
+
+        let waiting =
+            turnaround - process.burst;
+
+
+        totalWaiting += waiting;
+
+        totalTurnaround += turnaround;
+
+
+        data.push({
+
+            id: process.id,
+
+            start: startTime,
+
+            end: completionTime,
+
+            waiting: waiting,
+
+            turnaround: turnaround
+
+        });
+
+
+        currentTime =
+            completionTime;
+
+    });
+
+
+    return {
+
+        data: data,
+
+        averageWaiting:
+            totalWaiting / processes.length,
+
+        averageTurnaround:
+            totalTurnaround / processes.length
+
+    };
+
+}
+
+
+/* -------------------------
+   SHOW RESULT
+------------------------- */
+
+function showResult() {
+
+    let results =
+        calculateResults();
+
+
+    let ganttHTML = "";
+
+
+    results.data.forEach(function(item) {
+
+        ganttHTML += `
+
+            <div class="gantt-process">
+
+                ${item.id}
+
+                <br>
+
+                ${item.start} - ${item.end}
+
+            </div>
+
+        `;
+
+    });
+
+
+    let score =
+        parseInt(
+            document.getElementById("score").innerText
+        );
+
+
+    document.getElementById("result").innerHTML = `
+
+        <h2>📊 GANTT CHART</h2>
+
+
+        <div class="gantt">
+
+            ${ganttHTML}
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat-box">
+
+                <h3>Average Waiting Time</h3>
+
+                <p>
+                    ${results.averageWaiting.toFixed(2)}
+                </p>
+
+            </div>
+
+
+            <div class="stat-box">
+
+                <h3>Average Turnaround Time</h3>
+
+                <p>
+                    ${results.averageTurnaround.toFixed(2)}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="complete">
+
+            <h2>
+                🎉 CHALLENGE COMPLETE!
+            </h2>
+
+            <p class="score">
+
+                Score: ${score} / 1000
+
+            </p>
+
+            <p class="rank">
+
+                🏆 Rank: CPU MASTER
+
+            </p>
+
+        </div>
+
+    `;
+
+}
+
+
+/* -------------------------
+   CLEAR
+------------------------- */
+
+function clearGame() {
+
+    selectedOrder = [];
+
+
+    document.getElementById("orderBox").innerHTML =
+        "Select processes above...";
+
+
+    document.getElementById("result").innerHTML = "";
+
+
+    document.querySelectorAll(".process-btn")
+        .forEach(function(button) {
+
+            button.classList.remove("selected");
+
+        });
+
+}
+
+
+/* -------------------------
+   TIMER
+------------------------- */
+
+function startTimer() {
+
+    clearInterval(timer);
+
+    timeLeft = 60;
+
+    document.getElementById("timer").innerText =
+        timeLeft;
+
+
+    timer = setInterval(function() {
+
+        timeLeft--;
+
+
+        document.getElementById("timer").innerText =
+            timeLeft;
+
+
+        if (timeLeft <= 0) {
+
+            clearInterval(timer);
+
+
+            document.getElementById("result").innerHTML = `
+
+                <div class="wrong">
+
+                    ⏰ Time's Up!
+
+                    <br><br>
+
+                    Click "New Challenge" to try again.
+
+                </div>
+
+            `;
+
+        }
+
+    }, 1000);
+
+}
+
+
+/* -------------------------
+   NEW GAME
+------------------------- */
+
+function newGame() {
+
+    selectedOrder = [];
+
+
+    document.getElementById("score").innerText =
+        "1000";
+
+
+    document.getElementById("result").innerHTML = "";
+
+
+    document.getElementById("orderBox").innerHTML =
+        "Select processes above...";
+
+
+    createProcesses();
+
+    displayProcesses();
+
+    createButtons();
+
+    startTimer();
+
+}
+
+
+/* -------------------------
+   START GAME
+------------------------- */
+
+newGame();
+
+</script>
+
+</body>
+</html>
